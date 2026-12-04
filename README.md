@@ -44,6 +44,8 @@ Example configuration for MCP client configuration:
 
 ### Supported Tools
 
+All tools are annotated with `readOnlyHint: true`, `idempotentHint: true`, and `openWorldHint: false`.
+
 - `mask`: Get subnet mask address for a given prefix bit length.
 - `inspect`: Inspect an IPv4 CIDR block and return detailed network information.
 - `expand`: Expand an IPv4 CIDR block into host addresses or subnets.

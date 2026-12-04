@@ -94,7 +94,10 @@ pub struct AddressResult {
 
 #[tool_router(server_handler)]
 impl Ip2binMcpServer {
-    #[tool(description = "Get subnet mask address for a given prefix bit length")]
+    #[tool(
+        description = "Get subnet mask address for a given prefix bit length",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn mask(
         &self,
         Parameters(params): Parameters<MaskParams>,
@@ -106,7 +109,10 @@ impl Ip2binMcpServer {
         }))
     }
 
-    #[tool(description = "Inspect an IPv4 CIDR block and return detailed network information")]
+    #[tool(
+        description = "Inspect an IPv4 CIDR block and return detailed network information",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn inspect(
         &self,
         Parameters(params): Parameters<InspectParams>,
@@ -116,7 +122,10 @@ impl Ip2binMcpServer {
         Ok(Json(NetworkInfo::from(cidr)))
     }
 
-    #[tool(description = "Expand an IPv4 CIDR block into host addresses or subnets")]
+    #[tool(
+        description = "Expand an IPv4 CIDR block into host addresses or subnets",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn expand(
         &self,
         Parameters(params): Parameters<ExpandParams>,
@@ -128,7 +137,10 @@ impl Ip2binMcpServer {
         Ok(Json(ExpandResult { items }))
     }
 
-    #[tool(description = "Check if an IPv4 CIDR block contains a given IPv4 address")]
+    #[tool(
+        description = "Check if an IPv4 CIDR block contains a given IPv4 address",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn contains(
         &self,
         Parameters(params): Parameters<InParams>,
@@ -144,7 +156,8 @@ impl Ip2binMcpServer {
     }
 
     #[tool(
-        description = "Convert an IPv4 address between binary, decimal, integer, abbreviated binary, and dotted binary representations"
+        description = "Convert an IPv4 address between binary, decimal, integer, abbreviated binary, and dotted binary representations",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
     )]
     fn conv(
         &self,
@@ -155,7 +168,10 @@ impl Ip2binMcpServer {
         Ok(Json(res))
     }
 
-    #[tool(description = "Bitwise AND operation across multiple IPv4 addresses")]
+    #[tool(
+        description = "Bitwise AND operation across multiple IPv4 addresses",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn op_and(
         &self,
         Parameters(params): Parameters<OpBitwiseParams>,
@@ -168,7 +184,10 @@ impl Ip2binMcpServer {
         }))
     }
 
-    #[tool(description = "Bitwise OR operation across multiple IPv4 addresses")]
+    #[tool(
+        description = "Bitwise OR operation across multiple IPv4 addresses",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn op_or(
         &self,
         Parameters(params): Parameters<OpBitwiseParams>,
@@ -181,7 +200,10 @@ impl Ip2binMcpServer {
         }))
     }
 
-    #[tool(description = "Bitwise XOR operation across multiple IPv4 addresses")]
+    #[tool(
+        description = "Bitwise XOR operation across multiple IPv4 addresses",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn op_xor(
         &self,
         Parameters(params): Parameters<OpBitwiseParams>,
@@ -194,7 +216,10 @@ impl Ip2binMcpServer {
         }))
     }
 
-    #[tool(description = "Bitwise NOT operation on an IPv4 address")]
+    #[tool(
+        description = "Bitwise NOT operation on an IPv4 address",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn op_not(
         &self,
         Parameters(params): Parameters<OpNotParams>,
@@ -207,7 +232,10 @@ impl Ip2binMcpServer {
         }))
     }
 
-    #[tool(description = "Bitwise left-shift operation on an IPv4 address")]
+    #[tool(
+        description = "Bitwise left-shift operation on an IPv4 address",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn op_ls(
         &self,
         Parameters(params): Parameters<OpShiftParams>,
@@ -221,7 +249,10 @@ impl Ip2binMcpServer {
         }))
     }
 
-    #[tool(description = "Bitwise right-shift operation on an IPv4 address")]
+    #[tool(
+        description = "Bitwise right-shift operation on an IPv4 address",
+        annotations(read_only_hint = true, idempotent_hint = true, open_world_hint = false)
+    )]
     fn op_rs(
         &self,
         Parameters(params): Parameters<OpShiftParams>,
@@ -243,4 +274,34 @@ pub async fn run_mcp_server() -> Result<(), Box<dyn std::error::Error + Send + S
     let service = serve_server(server, stdio()).await?;
     service.waiting().await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_tool_annotations() {
+        let tools = Ip2binMcpServer::tool_router().list_all();
+        let expected_names = [
+            "mask", "inspect", "expand", "contains", "conv", "op_and", "op_or", "op_xor", "op_not",
+            "op_ls", "op_rs",
+        ];
+        assert_eq!(tools.len(), expected_names.len());
+        for name in expected_names {
+            let tool = tools
+                .iter()
+                .find(|t| t.name == name)
+                .unwrap_or_else(|| panic!("missing tool {name}"));
+            let annotations = tool
+                .annotations
+                .as_ref()
+                .unwrap_or_else(|| panic!("missing annotations on tool {name}"));
+            assert_eq!(annotations.read_only_hint, Some(true), "{name}");
+            assert_eq!(annotations.idempotent_hint, Some(true), "{name}");
+            assert_eq!(annotations.open_world_hint, Some(false), "{name}");
+            assert!(annotations.destructive_hint.is_none(), "{name}");
+            assert!(annotations.title.is_none(), "{name}");
+        }
+    }
 }
