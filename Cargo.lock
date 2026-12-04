@@ -475,7 +475,7 @@ dependencies = [
 
 [[package]]
 name = "ip2bin"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "assert_cmd",
  "clap",
