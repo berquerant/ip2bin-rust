@@ -230,6 +230,18 @@ fn test_mcp_initialize_and_call() {
     );
     assert!(stdout.contains(r#""name":"mask""#), "stdout: {stdout}");
     assert!(
+        stdout.contains(r#""readOnlyHint":true"#),
+        "stdout: {stdout}"
+    );
+    assert!(
+        stdout.contains(r#""idempotentHint":true"#),
+        "stdout: {stdout}"
+    );
+    assert!(
+        stdout.contains(r#""openWorldHint":false"#),
+        "stdout: {stdout}"
+    );
+    assert!(
         stdout.contains(r#""mask":"255.255.255.0""#),
         "stdout: {stdout}"
     );
